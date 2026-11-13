@@ -1,0 +1,30 @@
+hotel-api/
+│
+├── src/
+│   ├── config/
+│   │   └── database.js
+│   │
+│   ├── controllers/
+│   │   ├── UsuarioController.js
+│   │   ├── HotelController.js
+│   │   ├── ReservaController.js
+│   │   └── AuthController.js
+│   │
+│   ├── models/
+│   │   ├── Usuario.js
+│   │   ├── Hotel.js
+│   │   └── Reserva.js
+│   │
+│   ├── middlewares/
+│   │   └── auth.js
+│   │
+│   ├── routes/
+│   │   └── index.js
+│   │
+│   ├── app.js
+│   └── server.js
+│
+├── swagger.yaml
+├── .env
+├── package.json
+└── README.md
