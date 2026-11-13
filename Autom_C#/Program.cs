@@ -1,0 +1,1 @@
+﻿Console.WriteLine("Projeto de automação Hotel API - NUnit");

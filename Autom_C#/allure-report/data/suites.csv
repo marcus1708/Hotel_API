@@ -1,0 +1,7 @@
+"DESCRIPTION","DURATION IN MS","NAME","PARENT SUITE","START TIME","STATUS","STOP TIME","SUB SUITE","SUITE","TEST CLASS","TEST METHOD"
+"","379","Cadastrar_Usuario","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","Cadastrar_Usuario"
+"","42","Atlz_Telefone","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","Atlz_Telefone"
+"","79","Atlz_Usuario","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","Atlz_Usuario"
+"","26","NaoConsulta_UsuarioExcluido","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","NaoConsulta_UsuarioExcluido"
+"","36","Consulta_Usuario","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","Consulta_Usuario"
+"","31","Excluir_Usuario","RecoveryNotificationAutomation","2026-11-13","passed","2026-11-13","UsuarioTests","","UsuarioTests","Excluir_Usuario"
