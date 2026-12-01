@@ -1,2 +1,0 @@
-PATCH executado.
-Telefone atualizado e persistido.

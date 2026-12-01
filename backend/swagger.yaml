@@ -1,0 +1,1008 @@
+
+openapi: 3.0.3
+info:
+  title: Hotel API
+  description: |
+    API para cadastro de usuários, gerenciamento de hotéis e realização de reservas.
+    A autenticação simplificada por Bearer Token é exigida exclusivamente nas rotas de reservas.
+    Este mecanismo é destinado a aprendizado e testes, não à produção.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3333/api-docs/
+    description: Ambiente local
+
+tags:
+  - name: Autenticação
+  - name: Usuários
+  - name: Hotéis
+  - name: Reservas
+
+paths:
+  /login:
+    post:
+      tags:
+        - Autenticação
+      summary: Realizar login
+      description: Retorna um token Bearer simplificado baseado no ID do usuário.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: maria@email.com
+              senha: "123456"
+      responses:
+        '200':
+          description: Login realizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Email e senha são obrigatórios
+        '401':
+          description: Email ou senha inválidos
+        '500':
+          description: Erro ao realizar login
+
+  /usuarios:
+    post:
+      tags:
+        - Usuários
+      summary: Cadastrar usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+            example:
+              nome: Maria Silva
+              email: maria@email.com
+              senha: "123456"
+              telefone: "11999999999"
+      responses:
+        '201':
+          description: Usuário cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+        '400':
+          description: Campos obrigatórios ausentes ou inválidos
+        '409':
+          description: Email já cadastrado
+        '500':
+          description: Erro ao cadastrar usuário
+    get:
+      tags:
+        - Usuários
+      summary: Listar usuários
+      responses:
+        '200':
+          description: Usuários encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Usuario'
+
+  /usuarios/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Usuários
+      summary: Buscar usuário por ID
+      responses:
+        '200':
+          description: Usuário encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '404':
+          description: Usuário não encontrado
+        '400':
+          description: ID inválido
+    put:
+      tags:
+        - Usuários
+      summary: Atualizar usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioUpdate'
+      responses:
+        '200':
+          description: Usuário atualizado com sucesso
+        '400':
+          description: Dados inválidos ou obrigatórios ausentes
+        '404':
+          description: Usuário não encontrado
+        '409':
+          description: Email já cadastrado
+    patch:
+      tags:
+        - Usuários
+      summary: Atualizar parcialmente um usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioPatch'
+      responses:
+        '200':
+          description: Usuário atualizado com sucesso
+        '400':
+          description: Dados inválidos
+        '404':
+          description: Usuário não encontrado
+        '409':
+          description: Email já cadastrado
+    delete:
+      tags:
+        - Usuários
+      summary: Excluir usuário
+      responses:
+        '200':
+          description: Usuário excluído com sucesso
+        '404':
+          description: Usuário não encontrado
+
+  /hoteis:
+    post:
+      tags:
+        - Hotéis
+      summary: Cadastrar hotel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelCreate'
+            example:
+              nome: Hotel Central
+              endereco: Rua das Flores, 100 - São Paulo/SP
+              precoDiaria: 250
+              quantidadeQuartos: 20
+              ativo: true
+      responses:
+        '201':
+          description: Hotel cadastrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotel'
+        '400':
+          description: Dados obrigatórios ausentes ou inválidos
+    get:
+      tags:
+        - Hotéis
+      summary: Listar hotéis
+      responses:
+        '200':
+          description: Hotéis encontrados
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hotel'
+
+  /hoteis/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Hotéis
+      summary: Buscar hotel por ID
+      responses:
+        '200':
+          description: Hotel encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hotel'
+        '400':
+          description: ID inválido
+        '404':
+          description: Hotel não encontrado
+    put:
+      tags:
+        - Hotéis
+      summary: Atualizar hotel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelUpdate'
+      responses:
+        '200':
+          description: Hotel atualizado com sucesso
+        '400':
+          description: Dados inválidos
+        '404':
+          description: Hotel não encontrado
+    patch:
+      tags:
+        - Hotéis
+      summary: Atualizar parcialmente um hotel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HotelPatch'
+      responses:
+        '200':
+          description: Hotel atualizado com sucesso
+        '400':
+          description: Dados inválidos
+        '404':
+          description: Hotel não encontrado
+    delete:
+      tags:
+        - Hotéis
+      summary: Excluir hotel
+      description: |
+        A exclusão é bloqueada se houver reservas CONFIRMADA ou HOSPEDADA.
+        Se o hotel for excluído, reservas encerradas podem retornar hotel nulo ao consultar o histórico.
+      responses:
+        '200':
+          description: Hotel excluído com sucesso
+        '404':
+          description: Hotel não encontrado
+        '409':
+          description: Hotel possui reservas confirmadas ou hospedadas e não pode ser excluído
+
+  /hoteis/{id}/disponibilidade:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Hotéis
+      summary: Consultar disponibilidade planejada e valor estimado
+      description: |
+        Consulta pública para hotel ativo. Considera reservas CONFIRMADA e HOSPEDADA
+        apenas nas datas programadas, com checkout exclusivo. O resultado não garante
+        a reserva nem representa ocupação física. Retorna 200 mesmo sem quartos suficientes.
+      parameters:
+        - name: dataCheckin
+          in: query
+          required: true
+          description: Data prevista a partir de hoje no fuso do servidor.
+          schema:
+            type: string
+            format: date
+        - name: dataCheckout
+          in: query
+          required: true
+          description: Data prevista posterior ao check-in, não incluída nas diárias.
+          schema:
+            type: string
+            format: date
+        - name: quantidadeQuartos
+          in: query
+          required: true
+          description: Inteiro positivo informado em notação decimal simples.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 9007199254740991
+      responses:
+        '200':
+          description: Disponibilidade planejada e preço estimado para a quantidade solicitada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisponibilidadeHotel'
+        '400':
+          description: ID, datas, quantidade ou valor calculado inválidos
+        '404':
+          description: Hotel não encontrado ou inativo
+        '500':
+          description: Erro ao consultar disponibilidade
+
+  /reservas:
+    post:
+      tags:
+        - Reservas
+      summary: Criar reserva
+      description: Requer autenticação. O valor total considera o preço da diária, a quantidade de noites e a quantidade de quartos.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaCreate'
+            example:
+              hotel: 665f1a2b3c4d5e6f78901234
+              dataCheckin: '2026-12-10'
+              dataCheckout: '2026-12-15'
+              quantidadeQuartos: 2
+      responses:
+        '201':
+          description: Reserva criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '400':
+          description: Dados inválidos ou datas incorretas
+        '401':
+          description: Token não informado ou inválido
+        '404':
+          description: Hotel não encontrado ou inativo
+        '409':
+          description: Não há quartos disponíveis para o período solicitado
+    get:
+      tags:
+        - Reservas
+      summary: Listar reservas do usuário autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Reservas do usuário
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reserva'
+        '401':
+          description: Token não informado ou inválido
+
+  /reservas/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags:
+        - Reservas
+      summary: Buscar reserva por ID
+      description: Retorna somente reservas pertencentes ao usuário autenticado.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Reserva encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+        '401':
+          description: Token não informado ou inválido
+        '404':
+          description: Reserva não encontrada
+        '400':
+          description: ID inválido
+    patch:
+      tags: [Reservas]
+      summary: Remarcar reserva confirmada
+      description: |
+        Somente pelo dono e em CONFIRMADA. Revalida hotel ativo, datas e disponibilidade
+        excluindo a própria reserva; recalcula pela diária atual do hotel observada na requisição,
+        usando a regra existente Number((precoDiaria * noites * quartos).toFixed(2)).
+        Guarda histórico append-only anterior/novo e horário do servidor, limitado a 500 registros.
+        Comparação atômica de status e versão protege a reserva; não há transação entre
+        reservas nem garantia contra overbooking ou mudanças simultâneas no hotel.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Remarcacao'
+            example: { dataCheckin: '2027-01-10', dataCheckout: '2027-01-12', quantidadeQuartos: 2 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservaAtualizada'
+        '400': { description: Dados inválidos ou limite excedido }
+        '401': { description: Token inválido }
+        '404': { description: Reserva ou hotel ativo não encontrado }
+        '409': { description: Estado, disponibilidade ou versão em conflito }
+        '500': { description: Erro ao remarcar reserva }
+
+  /reservas/{id}/remarcacao:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Reservas]
+      summary: Estimar remarcação
+      description: Apenas dono e CONFIRMADA. Exclui a própria reserva; não garante disponibilidade ou preço e o PATCH revalida.
+      security:
+        - bearerAuth: []
+      parameters:
+        - { name: dataCheckin, in: query, required: true, schema: { type: string, format: date, example: '2027-01-10' } }
+        - { name: dataCheckout, in: query, required: true, schema: { type: string, format: date, example: '2027-01-12' } }
+        - { name: quantidadeQuartos, in: query, required: true, schema: { type: integer, minimum: 1, example: 2 } }
+      responses:
+        '200':
+          description: Estimativa, inclusive se indisponível
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DisponibilidadeHotel' }
+        '400': { description: Parâmetros inválidos }
+        '401': { description: Token inválido }
+        '404': { description: Reserva ou hotel ativo não encontrado }
+        '409': { description: Estado incompatível }
+        '500': { description: Erro ao estimar remarcação }
+
+  /reservas/{id}/consumos:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    post:
+      tags: [Reservas]
+      summary: Registrar consumo idempotente
+      description: |
+        Somente dono, reserva HOSPEDADA. UUID gerado pelo cliente; repetição com o
+        mesmo conteúdo retorna 200 e o item original, inclusive após checkout;
+        mesma chave com conteúdo diferente retorna 409. Nenhum novo débito em replay.
+        Descrição é normalizada por trim (1 a 200 caracteres), quantidade inteira positiva,
+        valor unitário não negativo (zero é permitido), com até duas casas decimais. Limite de 500 itens
+        e R$ 90.000.000.000,00 por total. Valores persistidos em centavos inteiros.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsumoRequest' }
+            example: { descricao: Água, quantidade: 2, valorUnitario: 3.25, idempotencia: 'f53e561b-709d-42ef-968d-7a82fdc0d3fd' }
+      responses:
+        '201': { description: Item criado }
+        '200': { description: Item já registrado retornado sem alteração }
+        '400': { description: Dados ou limites inválidos }
+        '401': { description: Token inválido }
+        '404': { description: Reserva não encontrada }
+        '409': { description: Estado, chave divergente ou alteração concorrente }
+        '500': { description: Erro ao registrar consumo }
+
+  /reservas/{id}/fechamento:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Reservas]
+      summary: Consultar resumo informativo da estadia
+      description: |
+        Somente dono em HOSPEDADA ou FINALIZADA. Sem pagamento. Em FINALIZADA
+        retorna snapshot congelado; reservas legadas sem snapshot são calculadas a partir
+        dos dados existentes. Depois de erro incerto no checkout, consulte este resumo
+        antes de repetir. UUIDs dos itens são visíveis apenas ao dono.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Resumo com versão para checkout
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FechamentoResponse' }
+              example:
+                message: Fechamento consultado
+                fechamento:
+                  diarias: 100
+                  consumos:
+                    - { descricao: Água, quantidade: 2, valorUnitario: 3.25, valorTotal: 6.50, idempotencia: 'f53e561b-709d-42ef-968d-7a82fdc0d3fd', data: '2027-01-10T12:00:00Z' }
+                  totalConsumos: 6.50
+                  total: 106.50
+                  versao: 1
+                  status: HOSPEDADA
+        '400': { description: ID ou valores inválidos }
+        '401': { description: Token inválido }
+        '404': { description: Reserva não encontrada }
+        '409': { description: Estado incompatível }
+        '500': { description: Erro ao consultar fechamento }
+
+  /reservas/{id}/cancelar:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+        - Reservas
+      summary: Cancelar reserva
+      description: Somente reservas CONFIRMADA do usuário autenticado podem ser canceladas, antes da data prevista de check-in.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservaAtualizada'
+        '400':
+          description: ID inválido
+        '401':
+          description: Token não informado ou inválido
+        '404':
+          description: Reserva não encontrada
+        '409':
+          description: Estado incompatível ou data de check-in alcançada
+
+  /reservas/{id}/checkin:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+        - Reservas
+      summary: Registrar check-in efetivo
+      description: |
+        Transição de CONFIRMADA para HOSPEDADA, somente pelo dono da reserva.
+        Sem janela de datas programadas; o servidor registra a data efetiva e ignora o corpo da requisição.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservaAtualizada'
+        '400':
+          description: ID inválido
+        '401':
+          description: Token não informado ou inválido
+        '404':
+          description: Reserva não encontrada para o usuário autenticado
+        '409':
+          description: A reserva não está CONFIRMADA
+        '500':
+          description: Erro ao realizar check-in
+
+  /reservas/{id}/checkout:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags:
+        - Reservas
+      summary: Registrar check-out efetivo
+      description: |
+        Transição de HOSPEDADA para FINALIZADA, somente pelo dono. Mudança incompatível:
+        agora exige body {versao} obtido no GET fechamento; sem ele retorna 400.
+        O servidor confirma estado e versão atomicamente e congela totais e itens.
+        Versão obsoleta retorna 409. Após erro incerto, consulte GET fechamento antes
+        de repetir; checkout repetido depois de FINALIZADA retorna 409. Sem pagamento.
+        Sem janela de datas programadas; finalização libera o período planejado.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [versao]
+              properties:
+                versao: { type: integer, minimum: 0, maximum: 9007199254740990 }
+            example: { versao: 1 }
+      responses:
+        '200':
+          $ref: '#/components/responses/ReservaAtualizada'
+        '400':
+          description: ID inválido
+        '401':
+          description: Token não informado ou inválido
+        '404':
+          description: Reserva não encontrada para o usuário autenticado
+        '409':
+          description: Estado incompatível ou versão desatualizada
+        '500':
+          description: Erro ao realizar check-out
+
+components:
+  responses:
+    ReservaAtualizada:
+      description: Operação realizada com sucesso
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [message, reserva]
+            properties:
+              message:
+                type: string
+              reserva:
+                $ref: '#/components/schemas/Reserva'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+      description: Informe o token retornado pelo endpoint /login. Use somente o ID do usuário como token, conforme a autenticação simplificada implementada.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: ID do documento no MongoDB
+      schema:
+        type: string
+        example: 665f1a2b3c4d5e6f78901234
+
+  schemas:
+    Remarcacao:
+      type: object
+      additionalProperties: false
+      required: [dataCheckin, dataCheckout, quantidadeQuartos]
+      properties:
+        dataCheckin: { type: string, format: date }
+        dataCheckout: { type: string, format: date }
+        quantidadeQuartos: { type: integer, minimum: 1, maximum: 9007199254740991 }
+    ConsumoRequest:
+      type: object
+      additionalProperties: false
+      required: [descricao, quantidade, valorUnitario, idempotencia]
+      properties:
+        descricao: { type: string, minLength: 1, maxLength: 200 }
+        quantidade: { type: integer, minimum: 1, maximum: 9007199254740991 }
+        valorUnitario: { type: number, minimum: 0, maximum: 90000000000, multipleOf: 0.01 }
+        idempotencia: { type: string, format: uuid }
+    Consumo:
+      type: object
+      additionalProperties: false
+      required: [descricao, quantidade, valorUnitario, valorTotal, idempotencia, data]
+      properties:
+        descricao: { type: string, minLength: 1, maxLength: 200 }
+        quantidade: { type: integer, minimum: 1 }
+        valorUnitario: { type: number, minimum: 0 }
+        valorTotal: { type: number, minimum: 0 }
+        idempotencia: { type: string, format: uuid }
+        data: { type: string, format: date-time }
+    FechamentoResponse:
+      type: object
+      required: [message, fechamento]
+      properties:
+        message: { type: string }
+        fechamento:
+          type: object
+          required: [diarias, consumos, totalConsumos, total, versao, status]
+          properties:
+            diarias: { type: number, description: 'Valor original da reserva, apresentado em reais com duas casas decimais.' }
+            consumos: { type: array, items: { $ref: '#/components/schemas/Consumo' } }
+            totalConsumos: { type: number }
+            total: { type: number }
+            versao: { type: integer, minimum: 0 }
+            status: { type: string, enum: [HOSPEDADA, FINALIZADA] }
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - senha
+      properties:
+        email:
+          type: string
+          format: email
+          example: maria@email.com
+        senha:
+          type: string
+          example: "123456"
+
+    LoginResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Login realizado com sucesso
+        token:
+          type: string
+          example: Bearer 665f1a2b3c4d5e6f78901234
+
+    UsuarioCreate:
+      type: object
+      required:
+        - nome
+        - email
+        - senha
+      properties:
+        nome:
+          type: string
+          example: Maria Silva
+        email:
+          type: string
+          format: email
+          example: maria@email.com
+        senha:
+          type: string
+          format: password
+          example: "123456"
+        telefone:
+          type: string
+          example: "11999999999"
+
+    UsuarioUpdate:
+      type: object
+      required:
+        - nome
+        - email
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        telefone:
+          type: string
+
+    UsuarioPatch:
+      type: object
+      minProperties: 1
+      properties:
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        telefone:
+          type: string
+
+    Usuario:
+      type: object
+      properties:
+        _id:
+          type: string
+        nome:
+          type: string
+        email:
+          type: string
+          format: email
+        telefone:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UsuarioResponse:
+      type: object
+      properties:
+        _id:
+          type: string
+        message:
+          type: string
+
+    HotelCreate:
+      type: object
+      required:
+        - nome
+        - endereco
+        - precoDiaria
+        - quantidadeQuartos
+      properties:
+        nome:
+          type: string
+          example: Hotel Central
+        endereco:
+          type: string
+          example: Rua das Flores, 100 - São Paulo/SP
+        precoDiaria:
+          type: number
+          exclusiveMinimum: 0
+          example: 250
+        quantidadeQuartos:
+          type: integer
+          minimum: 1
+          example: 20
+        ativo:
+          type: boolean
+          default: true
+
+    HotelUpdate:
+      type: object
+      required:
+        - nome
+        - endereco
+        - precoDiaria
+        - quantidadeQuartos
+      properties:
+        nome:
+          type: string
+        endereco:
+          type: string
+        precoDiaria:
+          type: number
+          exclusiveMinimum: 0
+        quantidadeQuartos:
+          type: integer
+          minimum: 1
+        ativo:
+          type: boolean
+
+    HotelPatch:
+      type: object
+      minProperties: 1
+      properties:
+        nome:
+          type: string
+        endereco:
+          type: string
+        precoDiaria:
+          type: number
+          exclusiveMinimum: 0
+        quantidadeQuartos:
+          type: integer
+          minimum: 1
+        ativo:
+          type: boolean
+
+    Hotel:
+      type: object
+      properties:
+        _id:
+          type: string
+        nome:
+          type: string
+        endereco:
+          type: string
+        precoDiaria:
+          type: number
+        quantidadeQuartos:
+          type: integer
+        ativo:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DisponibilidadeHotel:
+      type: object
+      required: [message, disponivel, quartosDisponiveis, quantidadeQuartos, quantidadeDiarias, precoDiaria, valorTotal]
+      properties:
+        message:
+          type: string
+        disponivel:
+          type: boolean
+        quartosDisponiveis:
+          type: integer
+          minimum: 0
+          description: Menor quantidade de quartos livres em uma diária do período.
+        quantidadeQuartos:
+          type: integer
+          minimum: 1
+        quantidadeDiarias:
+          type: integer
+          minimum: 1
+        precoDiaria:
+          type: number
+        valorTotal:
+          type: number
+          description: Estimativa para a quantidade solicitada, mesmo quando indisponível.
+
+    ReservaCreate:
+      type: object
+      required:
+        - hotel
+        - dataCheckin
+        - dataCheckout
+        - quantidadeQuartos
+      properties:
+        hotel:
+          type: string
+          description: ID do hotel
+          example: 665f1a2b3c4d5e6f78901234
+        dataCheckin:
+          type: string
+          format: date
+          example: '2026-12-10'
+        dataCheckout:
+          type: string
+          format: date
+          example: '2026-12-15'
+        quantidadeQuartos:
+          type: integer
+          minimum: 1
+          example: 2
+
+    Reserva:
+      type: object
+      properties:
+        _id:
+          type: string
+        usuario:
+          type: string
+          description: ID do usuário responsável pela reserva
+        hotel:
+          nullable: true
+          description: Pode ser nulo ao consultar o histórico se o hotel tiver sido excluído.
+          oneOf:
+            - type: string
+              nullable: true
+            - $ref: '#/components/schemas/Hotel'
+        dataCheckin:
+          type: string
+          format: date-time
+        dataCheckout:
+          type: string
+          format: date-time
+        quantidadeQuartos:
+          type: integer
+        precoDiaria:
+          type: number
+        quantidadeDiarias:
+          type: integer
+        valorTotal:
+          type: number
+        status:
+          type: string
+          enum:
+            - CONFIRMADA
+            - HOSPEDADA
+            - FINALIZADA
+            - CANCELADA
+        dataCheckinEfetivo:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Presente após o registro do check-in pelo servidor.
+        dataCheckoutEfetivo:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Presente após o registro do check-out pelo servidor.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        historicoRemarcacoes:
+          type: array
+          description: Uma entrada por remarcação aceita, com os valores anteriores e posteriores.
+          items:
+            type: object
+            properties:
+              anterior: { $ref: '#/components/schemas/PeriodoReserva' }
+              novo: { $ref: '#/components/schemas/PeriodoReserva' }
+              data: { type: string, format: date-time }
+        consumos:
+          type: array
+          description: Consumos da estadia, com valores em centavos inteiros.
+          items:
+            type: object
+            properties:
+              descricao: { type: string }
+              quantidade: { type: integer }
+              valorUnitarioCentavos: { type: integer }
+              valorTotalCentavos: { type: integer }
+              idempotencia: { type: string, format: uuid }
+              data: { type: string, format: date-time }
+        fechamento:
+          type: object
+          description: Resumo congelado no check-out. Ausente em reservas não finalizadas.
+          nullable: true
+          properties:
+            diariasCentavos: { type: integer }
+            consumos:
+              type: array
+              items:
+                type: object
+                properties:
+                  descricao: { type: string }
+                  quantidade: { type: integer }
+                  valorUnitarioCentavos: { type: integer }
+                  valorTotalCentavos: { type: integer }
+                  idempotencia: { type: string, format: uuid }
+                  data: { type: string, format: date-time }
+            totalConsumosCentavos: { type: integer }
+            totalCentavos: { type: integer }
+            versao: { type: integer }
+
+    PeriodoReserva:
+      type: object
+      properties:
+        dataCheckin: { type: string, format: date-time }
+        dataCheckout: { type: string, format: date-time }
+        quantidadeQuartos: { type: integer }
+        precoDiaria: { type: number }
+        quantidadeDiarias: { type: integer }
+        valorTotal: { type: number }
